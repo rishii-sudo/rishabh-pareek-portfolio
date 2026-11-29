@@ -13,7 +13,23 @@ const config = {
 	preprocess: vitePreprocess(),
 
 	kit: {
-		adapter: buildAdapter
+		adapter: buildAdapter,
+		csp: {
+			mode: 'auto',
+			directives: {
+				'default-src': ['self'],
+				'script-src': ['self'],
+				'style-src': ['self'],
+				'style-src-attr': ['unsafe-inline'],
+				'img-src': ['self', 'data:'],
+				'font-src': ['self'],
+				'connect-src': ['self', 'https://formsubmit.co'],
+				'object-src': ['none'],
+				'base-uri': ['self'],
+				'form-action': ['self', 'https://formsubmit.co'],
+				'frame-ancestors': ['none']
+			}
+		}
 	}
 };
 

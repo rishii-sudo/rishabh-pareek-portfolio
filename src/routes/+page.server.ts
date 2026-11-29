@@ -1,13 +1,31 @@
 import { env } from '$env/dynamic/private';
 import { profile } from '$lib/data/profile';
 import { deliverContactMessage } from '$lib/server/contact-mailer';
+import {
+	MAX_CONTACT_FORM_BYTES,
+	PayloadTooLargeError,
+	readFormDataWithLimit
+} from '$lib/server/request-body-limit';
 import { contactFormSchema } from '$lib/util/contact-form-schema';
 import { fail } from '@sveltejs/kit';
+import { z } from 'zod';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
 	default: async ({ request, fetch }) => {
-		const formData = await request.formData();
+		let formData: FormData;
+		try {
+			formData = await readFormDataWithLimit(request, MAX_CONTACT_FORM_BYTES);
+		} catch (error) {
+			if (error instanceof PayloadTooLargeError) {
+				return fail(413, {
+					message: error.message
+				});
+			}
+			return fail(400, {
+				message: 'Unable to read form submission.'
+			});
+		}
 
 		const raw = {
 			name: String(formData.get('name') ?? ''),
@@ -18,10 +36,22 @@ export const actions: Actions = {
 			website: String(formData.get('website') ?? '')
 		};
 
+		if (
+			raw.name.length > 200 ||
+			raw.email.length > 200 ||
+			raw.subject.length > 300 ||
+			raw.message.length > 2000 ||
+			raw.website.length > 200
+		) {
+			return fail(413, {
+				message: 'Submission payload exceeds allowed field limits.'
+			});
+		}
+
 		const parsed = contactFormSchema.safeParse(raw);
 		if (!parsed.success) {
 			return fail(400, {
-				errors: parsed.error.flatten().fieldErrors,
+				errors: z.flattenError(parsed.error).fieldErrors,
 				values: {
 					name: raw.name,
 					email: raw.email,

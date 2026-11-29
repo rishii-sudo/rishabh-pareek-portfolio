@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { contactFormSchema } from './contact-form-schema';
 
 describe('contactFormSchema', () => {
@@ -25,7 +26,7 @@ describe('contactFormSchema', () => {
 		});
 		expect(result.success).toBe(false);
 		if (!result.success) {
-			const fields = result.error.flatten().fieldErrors;
+			const fields = z.flattenError(result.error).fieldErrors;
 			expect(fields.name).toBeDefined();
 			expect(fields.email).toBeDefined();
 			expect(fields.message).toBeDefined();
@@ -43,5 +44,50 @@ describe('contactFormSchema', () => {
 			website: 'https://spam.example'
 		});
 		expect(result.success).toBe(false);
+	});
+
+	it('accepts exact maximum-length boundaries for all fields', () => {
+		const result = contactFormSchema.safeParse({
+			name: 'a'.repeat(50),
+			email: `${'a'.repeat(38)}@example.com`,
+			subject: 's'.repeat(80),
+			message: 'm'.repeat(500),
+			consent: true,
+			website: ''
+		});
+		expect(result.success).toBe(true);
+	});
+
+	it('rejects over-limit maximum-length boundaries', () => {
+		const result = contactFormSchema.safeParse({
+			name: 'a'.repeat(51),
+			email: `${'a'.repeat(40)}@example.com`,
+			subject: 's'.repeat(81),
+			message: 'm'.repeat(501),
+			consent: true,
+			website: ''
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			const fields = z.flattenError(result.error).fieldErrors;
+			expect(fields.name).toBeDefined();
+			expect(fields.email).toBeDefined();
+			expect(fields.subject).toBeDefined();
+			expect(fields.message).toBeDefined();
+		}
+	});
+
+	it('rejects malformed non-object or wrong-type payloads', () => {
+		expect(contactFormSchema.safeParse(null).success).toBe(false);
+		expect(
+			contactFormSchema.safeParse({
+				name: 123,
+				email: null,
+				subject: [],
+				message: {},
+				consent: 'true',
+				website: ''
+			}).success
+		).toBe(false);
 	});
 });
