@@ -109,26 +109,8 @@ test('skill bucket, certifications timeline, learning profiles, and contact form
 	await expect(page.getByRole('heading', { name: 'CERTIFICATIONS & TRAINING' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'SECURITY LEARNING PROFILES' })).toBeVisible();
 
-	// Verify all 5 confirmed contact methods with >=44px touch targets
-	const expectedContacts = [
-		{ href: 'mailto:fremindly@gmail.com', external: false },
-		{ href: 'https://www.instagram.com/48sh1xbh.p/', external: true },
-		{ href: 'https://discord.com/users/1106909470132551812', external: true },
-		{ href: 'https://www.linkedin.com/in/rishabhpareek-security/', external: true },
-		{ href: 'https://github.com/rishii-sudo', external: true }
-	];
-
-	for (const item of expectedContacts) {
-		const link = page.locator(`#contact-me .contact-methods a[href="${item.href}"]`);
-		await expect(link).toBeVisible();
-		const box = await link.boundingBox();
-		expect(box?.height).toBeGreaterThanOrEqual(44);
-		expect(box?.width).toBeGreaterThanOrEqual(44);
-		if (item.external) {
-			await expect(link).toHaveAttribute('target', '_blank');
-			await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-		}
-	}
+	await expect(page.locator('#contact-me .contact-intro p')).toBeVisible();
+	await expect(page.locator('#contact-me .contact-methods')).toHaveCount(0);
 
 	// Contact form validation & mailto fallback replaces Send button with Open Email Client
 	await page.getByRole('button', { name: /Send/i }).click();
