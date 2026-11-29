@@ -38,10 +38,10 @@ for (const vp of viewports) {
 		});
 		expect(expOpacity).toBe(1);
 
-		// Verify SVG rendering
-		const svgBox = await page.locator('.bucket-handle-svg').boundingBox();
-		expect(svgBox?.width).toBeGreaterThan(100);
-		expect(svgBox?.height).toBeGreaterThan(10);
+		// Verify Technical Arsenal editorial rows render
+		const arsenalRowBox = await page.locator('#skills .editorial-row').first().boundingBox();
+		expect(arsenalRowBox?.width).toBeGreaterThan(100);
+		expect(arsenalRowBox?.height).toBeGreaterThan(50);
 
 		// Verify touch targets >= 44px on project links
 		const firstProjectLinkBox = await page.locator('#work .links a').first().boundingBox();
@@ -84,8 +84,26 @@ test('skill bucket, certifications timeline, learning profiles, and contact form
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
 
-	// Skill Bucket contains all 26 skills
+	// Technical Arsenal renders all 4 editorial categories and all 26 skills
+	await expect(page.locator('#skills .editorial-row')).toHaveCount(4);
 	await expect(page.locator('#skills .skill-token')).toHaveCount(26);
+
+	// CV download CTA below Technical Arsenal
+	const cvLink = page.locator('#skills a[download]');
+	await expect(cvLink).toBeVisible();
+	await expect(cvLink).toHaveAttribute('href', '/Rishabh-Pareek-CV.pdf');
+	await expect(cvLink).toContainText('Download My CV');
+	const cvBox = await cvLink.boundingBox();
+	expect(cvBox?.height).toBeGreaterThanOrEqual(44);
+
+	const cvResponse = await page.request.get('/Rishabh-Pareek-CV.pdf');
+	expect(cvResponse.status()).toBe(200);
+	expect(cvResponse.headers()['content-type']).toContain('application/pdf');
+	const cvBytes = await cvResponse.body();
+	expect(cvBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+
+	const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
+	expect(download.suggestedFilename()).toBe('Rishabh-Pareek-CV.pdf');
 
 	// Certifications & Learning Profiles
 	await expect(page.getByRole('heading', { name: 'CERTIFICATIONS & TRAINING' })).toBeVisible();
@@ -201,7 +219,7 @@ test('interactive project case study modal and security research log work', asyn
 	await page.getByRole('button', { name: 'Read Note' }).click();
 	await expect(page.locator('#research-log .technical-note')).toBeVisible();
 
-	await page.getByRole('tab', { name: 'All' }).click();
+	await page.locator('#research-log').getByRole('tab', { name: 'All', exact: true }).click();
 	await expect(page.locator('#research-log .log-entry')).toHaveCount(4);
 });
 

@@ -1,35 +1,73 @@
 <script lang="ts">
-	import { onMount } from "svelte";
-	import { skillCategories } from "$lib/data/skills";
-	import { getGsap, prefersReducedMotion } from "$lib/util/gsap";
-	import SkillIcon from "./skill-icon.svelte";
+	import { onMount } from 'svelte';
+	import { skillCategories } from '$lib/data/skills';
+	import { getGsap, prefersReducedMotion } from '$lib/util/gsap';
+	import SkillIcon from './skill-icon.svelte';
 
 	let sectionRef: HTMLElement | undefined = $state();
-	let activeSkill = $state<string | null>(null);
 
-	const allSkills = skillCategories.flatMap((cat) =>
-		cat.skills.map((skill) => ({
-			name: skill,
-			category: cat.label,
-		})),
-	);
+	const totalSkills = skillCategories.reduce((sum, cat) => sum + cat.skills.length, 0);
 
 	onMount(() => {
 		if (!sectionRef || prefersReducedMotion()) return;
 
 		const { gsap, ScrollTrigger } = getGsap();
 		const ctx = gsap.context(() => {
-			gsap.from(".bucket-item", {
-				scrollTrigger: {
-					trigger: sectionRef,
-					start: "top 82%",
-					once: true,
-				},
-				y: 12,
-				duration: 0.38,
-				stagger: 0.025,
-				ease: "power2.out",
-				clearProps: "transform",
+			const rows = sectionRef?.querySelectorAll('.editorial-row') ?? [];
+
+			rows.forEach((row) => {
+				const divider = row.querySelector('.row-divider');
+				const heading = row.querySelector('.row-meta');
+				const tokens = row.querySelectorAll('.skill-token');
+
+				const tl = gsap.timeline({
+					scrollTrigger: {
+						trigger: row,
+						start: 'top 86%',
+						once: true
+					}
+				});
+
+				if (divider) {
+					tl.from(
+						divider,
+						{
+							scaleX: 0,
+							transformOrigin: 'left center',
+							duration: 0.5,
+							ease: 'power2.out',
+							clearProps: 'transform'
+						},
+						0
+					);
+				}
+
+				if (heading) {
+					tl.from(
+						heading,
+						{
+							y: 10,
+							duration: 0.38,
+							ease: 'power2.out',
+							clearProps: 'transform'
+						},
+						0.06
+					);
+				}
+
+				if (tokens.length > 0) {
+					tl.from(
+						tokens,
+						{
+							y: 8,
+							duration: 0.3,
+							stagger: 0.02,
+							ease: 'power2.out',
+							clearProps: 'transform'
+						},
+						0.1
+					);
+				}
 			});
 		}, sectionRef);
 
@@ -42,84 +80,62 @@
 <section id="skills" bind:this={sectionRef}>
 	<div class="section-header">
 		<h2>I'M GOOD AT THIS</h2>
-		<p class="bucket-caption">
-			Technical Arsenal — {allSkills.length} security tools, offensive methodologies,
-			languages, and platforms gathered in one place.
+		<p class="arsenal-caption">
+			Technical Arsenal — {totalSkills} security tools, offensive methodologies, languages, and
+			platforms gathered in one place.
 		</p>
 	</div>
 
-	<div class="bucket-stage">
-		<div class="bucket-shell">
-			<svg
-				class="bucket-handle-svg"
-				viewBox="0 0 600 72"
-				fill="none"
-				xmlns="http://www.w3.org/2000/svg"
-				aria-hidden="true"
-			>
-				<path
-					d="M90 68 C120 12, 480 12, 510 68"
-					stroke="#2f355c"
-					stroke-width="2.5"
-					stroke-linecap="round"
-				/>
-				<circle
-					cx="90"
-					cy="66"
-					r="5"
-					fill="#ffffff"
-					stroke="#2f355c"
-					stroke-width="2"
-				/>
-				<circle
-					cx="510"
-					cy="66"
-					r="5"
-					fill="#ffffff"
-					stroke="#2f355c"
-					stroke-width="2"
-				/>
-			</svg>
+	<div class="editorial-list">
+		{#each skillCategories as cat, idx (cat.id)}
+			<div class="editorial-row">
+				<div class="row-divider" aria-hidden="true"></div>
 
-			<div class="bucket-rim" aria-hidden="true"></div>
-
-			<div class="bucket-body">
-				<div
-					class="bucket-grid"
-					role="list"
-					aria-label="Technical skills and tools"
-				>
-					{#each allSkills as item (item.name)}
-						<div class="bucket-item" role="listitem">
-							<button
-								type="button"
-								class="skill-token"
-								class:is-active={activeSkill === item.name}
-								aria-label={`${item.name} (${item.category})`}
-								onmouseenter={() => (activeSkill = item.name)}
-								onmouseleave={() => (activeSkill = null)}
-								onfocus={() => (activeSkill = item.name)}
-								onblur={() => (activeSkill = null)}
-								onclick={() =>
-									(activeSkill =
-										activeSkill === item.name
-											? null
-											: item.name)}
-							>
-								<span class="token-tooltip" aria-hidden="true">
-									{item.name}
-									<small>{item.category}</small>
-								</span>
-								<span class="token-icon">
-									<SkillIcon name={item.name} />
-								</span>
-								<span class="token-label">{item.name}</span>
-							</button>
+				<div class="row-content">
+					<div class="row-meta">
+						<div class="meta-heading">
+							<span class="row-index">{String(idx + 1).padStart(2, '0')}</span>
+							<h3>{cat.label}</h3>
 						</div>
-					{/each}
+						<p class="row-summary">{cat.summary}</p>
+					</div>
+
+					<ul class="row-skills" aria-label={`${cat.label} skills`}>
+						{#each cat.skills as skill (skill)}
+							<li class="skill-item">
+								<button
+									type="button"
+									class="skill-token"
+									aria-label={`${skill} (${cat.label})`}
+								>
+									<span class="token-icon" aria-hidden="true">
+										<SkillIcon name={skill} />
+									</span>
+									<span class="token-label">{skill}</span>
+								</button>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			</div>
+		{/each}
+		<div class="row-divider row-divider--end" aria-hidden="true"></div>
+	</div>
+
+	<div class="cv-cta">
+		<div class="cv-copy">
+			<h3>Interested in my experience?</h3>
+			<p>Explore my background, security projects, and technical experience.</p>
 		</div>
+		<a class="cv-button" href="/Rishabh-Pareek-CV.pdf" download="Rishabh-Pareek-CV.pdf">
+			<span>Download My CV</span>
+			<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+				<path
+					fill="currentColor"
+					d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"
+				/>
+			</svg>
+		</a>
 	</div>
 </section>
 
@@ -145,98 +161,120 @@
 		line-height: var(--line-height-large);
 	}
 
-	.bucket-caption {
+	.arsenal-caption {
 		font-size: 0.95rem;
 		color: var(--color-light-fade);
 		letter-spacing: var(--letter-spacing-s);
 		line-height: var(--line-height-large);
 	}
 
-	.bucket-stage {
+	.editorial-list {
 		grid-column: 2 / 8;
 		display: flex;
-		justify-content: center;
+		flex-direction: column;
 	}
 
-	.bucket-shell {
-		width: 100%;
-		max-width: 980px;
+	.editorial-row {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 	}
 
-	.bucket-handle-svg {
-		width: 72%;
-		max-width: 560px;
-		height: auto;
-		display: block;
-		margin-bottom: -4px;
-	}
-
-	.bucket-rim {
+	.row-divider {
 		width: 100%;
-		height: 16px;
-		background-color: var(--color-bg-light);
-		border: 2.5px solid var(--color-primary);
-		border-radius: 6px;
-		z-index: 2;
+		height: 1px;
+		background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
 	}
 
-	.bucket-body {
-		width: 94%;
-		background-color: var(--color-bg-dark);
-		border-left: 2.5px solid var(--color-primary);
-		border-right: 2.5px solid var(--color-primary);
-		border-bottom: 2.5px solid var(--color-primary);
-		border-bottom-left-radius: 36px;
-		border-bottom-right-radius: 36px;
-		padding: var(--spacing-xl) var(--spacing-l) var(--spacing-xxl);
-	}
-
-	.bucket-grid {
+	.row-content {
 		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: var(--spacing-m) var(--spacing-s);
+		grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+		gap: var(--spacing-xl);
 		align-items: start;
+		padding: var(--spacing-xl) 0;
 	}
 
-	.bucket-item {
+	.row-meta {
 		display: flex;
-		justify-content: center;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+	}
+
+	.meta-heading {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-s);
+
+		h3 {
+			font-size: 1.05rem;
+			font-weight: 700;
+			color: var(--color-primary);
+			letter-spacing: var(--letter-spacing-s);
+		}
+	}
+
+	.row-index {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--color-secondary);
+		letter-spacing: var(--letter-spacing-m);
+	}
+
+	.row-summary {
+		font-size: 0.875rem;
+		color: var(--color-light-fade);
+		line-height: var(--line-height-large);
+		letter-spacing: var(--letter-spacing-s);
+	}
+
+	.row-skills {
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--spacing-s) var(--spacing-l);
+	}
+
+	.skill-item {
+		min-width: 0;
 	}
 
 	.skill-token {
-		all: unset;
 		position: relative;
-		display: flex;
-		flex-direction: column;
+		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		width: 100%;
-		padding: var(--spacing-s) 4px;
+		gap: 10px;
+		min-height: 44px;
+		padding: 6px 2px;
+		background: transparent;
+		border: none;
+		text-align: left;
 		cursor: pointer;
-		text-align: center;
-		border-bottom: 2px solid transparent;
-		transition:
-			transform 0.2s ease,
-			border-color 0.2s ease;
+
+		&::after {
+			content: '';
+			position: absolute;
+			left: 0;
+			bottom: 2px;
+			width: 0;
+			height: 1.5px;
+			background-color: var(--color-secondary);
+			transition: width 0.22s ease;
+		}
 
 		&:hover,
-		&:focus-visible,
-		&.is-active {
-			transform: scale(1.06);
-			border-bottom-color: var(--color-secondary);
-
-			.token-tooltip {
-				opacity: 1;
-				transform: translate(-50%, -4px);
-				pointer-events: auto;
+		&:focus-visible {
+			&::after {
+				width: 100%;
 			}
 
 			.token-label {
-				color: var(--color-primary);
+				color: var(--color-secondary);
 			}
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 4px;
+			border-radius: var(--border-radius-s);
 		}
 	}
 
@@ -244,56 +282,94 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 44px;
-		background-color: var(--color-bg-light);
-		border: 1px solid
-			color-mix(in srgb, var(--color-primary) 16%, transparent);
-		border-radius: var(--border-radius-m);
+		width: 24px;
+		height: 24px;
+		flex-shrink: 0;
+
+		:global(svg) {
+			width: 22px;
+			height: 22px;
+		}
 	}
 
 	.token-label {
-		font-size: 0.72rem;
+		font-size: 0.88rem;
 		font-weight: 500;
-		line-height: 1.25;
-		color: var(--color-light-fade);
-		letter-spacing: 0.02em;
-		word-break: break-word;
+		line-height: 1.3;
+		color: var(--color-primary);
+		letter-spacing: 0.01em;
+		transition: color 0.2s ease;
 	}
 
-	.token-tooltip {
-		position: absolute;
-		bottom: calc(100% + 4px);
-		left: 50%;
-		transform: translate(-50%, 0);
-		background-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		padding: 6px 10px;
-		border-radius: var(--border-radius-s);
-		font-size: 0.72rem;
-		font-weight: 600;
-		white-space: nowrap;
-		opacity: 0;
-		pointer-events: none;
-		z-index: 20;
-		transition:
-			opacity 0.18s ease,
-			transform 0.18s ease;
+	.cv-cta {
+		grid-column: 2 / 8;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-l);
+		padding-top: var(--spacing-xl);
+	}
+
+	.cv-copy {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 1px;
+		gap: 6px;
 
-		small {
-			font-size: 0.65rem;
-			font-weight: 400;
-			color: var(--color-chili-pepper);
+		h3 {
+			font-size: 1.1rem;
+			font-weight: 700;
+			color: var(--color-primary);
+			letter-spacing: var(--letter-spacing-s);
+		}
+
+		p {
+			font-size: 0.9rem;
+			color: var(--color-light-fade);
+			line-height: var(--line-height-large);
+			letter-spacing: var(--letter-spacing-s);
+		}
+	}
+
+	.cv-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-s);
+		min-height: 44px;
+		padding: 12px var(--spacing-xl);
+		background-color: var(--color-primary);
+		color: var(--color-text-on-primary);
+		text-decoration: none;
+		font-size: 0.9rem;
+		font-weight: 600;
+		letter-spacing: var(--letter-spacing-s);
+		border-radius: var(--border-radius-s);
+		flex-shrink: 0;
+		transition:
+			background-color 0.2s ease,
+			transform 0.2s ease;
+
+		&:hover {
+			background-color: var(--color-secondary);
+			transform: translateY(-1px);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 3px;
+			background-color: var(--color-secondary);
 		}
 	}
 
 	@media screen and (max-width: 1080px) {
-		.bucket-grid {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+		.row-content {
+			grid-template-columns: minmax(200px, 36%) minmax(0, 1fr);
+			gap: var(--spacing-l);
+		}
+
+		.row-skills {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--spacing-s) var(--spacing-m);
 		}
 	}
 
@@ -304,44 +380,43 @@
 			flex-direction: column;
 		}
 
-		.bucket-body {
-			width: 98%;
-			padding: var(--spacing-xl) var(--spacing-m) var(--spacing-xxl);
-			border-bottom-left-radius: 28px;
-			border-bottom-right-radius: 28px;
+		.row-content {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--spacing-m);
+			padding: var(--spacing-l) 0;
 		}
 
-		.bucket-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: var(--spacing-l) var(--spacing-m);
+		.row-skills {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--spacing-xs) var(--spacing-m);
 		}
 
-		.token-icon {
-			width: 56px;
-			height: 56px;
-
-			:global(svg) {
-				width: 34px;
-				height: 34px;
-			}
+		.cv-cta {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--spacing-m);
 		}
 
-		.token-label {
-			font-size: 0.85rem;
-			font-weight: 600;
-			color: var(--color-primary);
-			line-height: 1.3;
+		.cv-button {
+			width: 100%;
 		}
 	}
 
 	@media screen and (max-width: 440px) {
-		.bucket-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--spacing-l) var(--spacing-m);
+		.row-skills {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skill-token::after,
+		.token-label,
+		.cv-button {
+			transition: none;
 		}
 
-		.token-tooltip {
-			display: none;
+		.cv-button:hover {
+			transform: none;
 		}
 	}
 </style>
