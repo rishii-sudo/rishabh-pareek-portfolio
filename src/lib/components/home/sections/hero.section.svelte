@@ -63,7 +63,7 @@
 	</div>
 
 	<div class="portrait-wrap hero-animate">
-		<img src={profile.avatarSrc} alt={profile.avatarAlt} />
+		<img src={profile.avatarSrc} alt={profile.avatarAlt} width="1175" height="1339" />
 	</div>
 </section>
 
@@ -209,9 +209,8 @@
 			width: 100%;
 			max-width: 380px;
 			height: auto;
+			object-fit: contain;
 			display: block;
-			border-radius: var(--border-radius-l);
-			box-shadow: 0 18px 40px rgba(47, 53, 92, 0.08);
 		}
 	}
 

@@ -39,10 +39,21 @@
 	}
 
 	a {
+		display: inline-flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 44px;
+		padding: 8px 6px;
 		color: var(--color-primary);
 		text-decoration: none;
 		font-size: var(--font-size-small);
+		border-radius: var(--border-radius-s);
 		transition: color 0.2s ease;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 2px;
+		}
 
 		&::after {
 			content: '';

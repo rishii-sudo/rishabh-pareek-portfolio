@@ -5,6 +5,10 @@
 
 <svelte:head>
 	<title>Privacy Policy — {profile.name}</title>
+	<meta
+		name="description"
+		content="Privacy Policy describing how contact form inquiries are handled on {profile.name}'s portfolio."
+	/>
 </svelte:head>
 
 <main class="policy-page">
@@ -18,7 +22,14 @@
 		<h2>Contact Form Data</h2>
 		<p>
 			When you submit the contact form, your name, email address, subject, and message are used solely
-			to respond to your inquiry. Information is not sold or shared with third parties.
+			to deliver and respond to your inquiry. Your details are not sold or used for marketing.
+		</p>
+		<p>
+			When browser-side delivery is configured, form submissions are transmitted through FormSubmit
+			solely to forward your message to my inbox. For non-JavaScript submissions or fallback
+			configurations, messages may be routed through SendGrid if enabled on the server; otherwise,
+			the form provides a <code>mailto:</code> link that opens your own email client so you can send
+			the message directly without third-party form relay.
 		</p>
 		<h2>Contact</h2>
 		<p>
@@ -48,10 +59,27 @@
 	}
 
 	.back-link {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: 44px;
+		padding: 0 4px;
 		color: var(--color-secondary);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 0.9rem;
+		border-radius: var(--border-radius-s);
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 2px;
+		}
+	}
+
+	article a:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+		border-radius: var(--border-radius-s);
 	}
 
 	h1 {

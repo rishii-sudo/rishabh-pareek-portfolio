@@ -11,7 +11,7 @@ export interface ExperienceEntry {
 
 export interface CredentialItem {
 	name: string;
-	kind: 'Certification' | 'Learning Path' | 'Training';
+	kind: 'Certification' | 'Path Certificate' | 'Learning Path' | 'Training';
 }
 
 export interface CertificationGroup {
@@ -81,8 +81,8 @@ export const certificationGroups: CertificationGroup[] = [
 		provider: 'TryHackMe',
 		subtitle: 'Practical Offensive & Defensive Training',
 		items: [
-			{ name: 'Offensive Pentesting Certificate', kind: 'Certification' },
-			{ name: 'CompTIA PenTest+ Learning Path Certificate', kind: 'Certification' },
+			{ name: 'Offensive Pentesting Certificate', kind: 'Path Certificate' },
+			{ name: 'CompTIA PenTest+ Learning Path Certificate', kind: 'Path Certificate' },
 			{ name: 'Security Engineer Path', kind: 'Learning Path' },
 			{ name: 'DevSecOps Path', kind: 'Learning Path' },
 			{ name: 'AI Security Path', kind: 'Learning Path' }

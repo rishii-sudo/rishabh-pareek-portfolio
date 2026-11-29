@@ -122,6 +122,12 @@
 		color: var(--color-primary);
 		transition: color 0.2s ease-in-out;
 		padding: var(--spacing-s) 0;
+		border-radius: var(--border-radius-s);
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 3px;
+		}
 	}
 
 	.monogram {
@@ -142,12 +148,20 @@
 		display: none;
 		flex-direction: column;
 		justify-content: center;
+		align-items: center;
 		gap: 5px;
+		min-width: 44px;
+		min-height: 44px;
 		background: transparent;
 		border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
 		border-radius: var(--border-radius-s);
-		padding: 8px 10px;
+		padding: 10px;
 		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-primary);
+			outline-offset: 2px;
+		}
 
 		.bar {
 			display: block;

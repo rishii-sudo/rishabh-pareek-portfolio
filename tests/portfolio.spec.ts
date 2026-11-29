@@ -398,3 +398,59 @@ test('experience and certifications timelines render immediately under prefers-r
 	});
 	expect(offset).toBe(0);
 });
+
+test('SEO metadata, robots/sitemap, and accessibility touch targets are present', async ({
+	page,
+	request
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+		'content',
+		/Rishabh Pareek/
+	);
+	await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+		'content',
+		/Cybersecurity/
+	);
+	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+		'content',
+		/\/og-image\.png$/
+	);
+	await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+		'content',
+		'summary_large_image'
+	);
+	await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+		'content',
+		/Rishabh Pareek/
+	);
+
+	// Mobile nav toggle >= 44x44px
+	const toggleBox = await page.locator('#nav .mobile-toggle').boundingBox();
+	expect(toggleBox?.width).toBeGreaterThanOrEqual(44);
+	expect(toggleBox?.height).toBeGreaterThanOrEqual(44);
+
+	// Footer links >= 44px height
+	const footerLinkBox = await page.locator('footer a').first().boundingBox();
+	expect(footerLinkBox?.height).toBeGreaterThanOrEqual(44);
+
+	// Privacy policy metadata and back-link touch target
+	await page.goto('/privacy-policy');
+	await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+		'content',
+		/Privacy Policy/
+	);
+	const backLinkBox = await page.locator('.back-link').boundingBox();
+	expect(backLinkBox?.height).toBeGreaterThanOrEqual(44);
+
+	// Static SEO endpoints
+	const robotsRes = await request.get('/robots.txt');
+	expect(robotsRes.status()).toBe(200);
+	expect(await robotsRes.text()).toContain('Sitemap:');
+
+	const sitemapRes = await request.get('/sitemap.xml');
+	expect(sitemapRes.status()).toBe(200);
+	expect(await sitemapRes.text()).toContain('/privacy-policy');
+});

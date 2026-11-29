@@ -55,8 +55,8 @@
 	<div class="section-header">
 		<h3>CERTIFICATIONS &amp; TRAINING</h3>
 		<p class="section-subtitle">
-			Verified credentials and structured learning paths — certifications are distinguished from
-			in-progress or completed coursework.
+			Earned certifications, learning-path completion certificates, and structured training —
+			exam certifications are distinguished from platform path certificates and coursework.
 		</p>
 	</div>
 

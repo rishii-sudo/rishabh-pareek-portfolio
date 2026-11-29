@@ -29,8 +29,8 @@ export const profile = {
 		"I'm a Cybersecurity student at JECRC University, Jaipur, focused on Offensive Security, Application Security and Security Research. I enjoy understanding how systems work, identifying security weaknesses and building tools that make digital environments safer.",
 	email: 'fremindly@gmail.com',
 	location: 'Jaipur, India',
-	avatarSrc: '/images/profile-placeholder.svg',
-	avatarAlt: 'Rishabh Pareek portrait placeholder'
+	avatarSrc: '/images/profile-portrait.png',
+	avatarAlt: 'Rishabh Pareek Bitmoji avatar'
 } as const;
 
 export const socialProfiles: SocialProfile[] = [

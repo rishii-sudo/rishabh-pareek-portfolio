@@ -14,6 +14,14 @@
 <svelte:head>
 	<title>{profile.name} — Cybersecurity &amp; Security Research</title>
 	<meta name="description" content={profile.introduction} />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="{profile.name} — Cybersecurity &amp; Security Research" />
+	<meta property="og:description" content={profile.introduction} />
+	<meta property="og:image" content="https://rishabh-pareek-portfolio.vercel.app/og-image.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="{profile.name} — Cybersecurity &amp; Security Research" />
+	<meta name="twitter:description" content={profile.introduction} />
+	<meta name="twitter:image" content="https://rishabh-pareek-portfolio.vercel.app/og-image.png" />
 </svelte:head>
 
 <main>
